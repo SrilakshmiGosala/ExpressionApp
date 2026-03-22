@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Expression Calculator</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+            color: green;
+        }
+
+        .history {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Expression Calculator</h2>
+
+    <input type="text" id="expression" placeholder="Pow(a,2)+Pow(b,3)-2*c"><br>
+
+    <input type="number" id="a" placeholder="a"><br>
+    <input type="number" id="b" placeholder="b"><br>
+    <input type="number" id="c" placeholder="c"><br>
+
+    <button onclick="login()">Login</button>
+    <button onclick="calculate()">Calculate</button>
+    <button onclick="getHistory()">History</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="history">
+        <h3>History</h3>
+        <ul id="historyList"></ul>
+    </div>
+
+    <script>
+
+        let token = "";
+
+        // LOGIN
+        async function login() {
+            let response = await fetch("https://localhost:44347/api/Auth/login", {
+                method: "POST"
+            });
+
+            let data = await response.json();
+            token = data.token;
+
+            alert("Login Success 🔐");
+        }
+
+        // CALCULATE
+        async function calculate() {
+
+            let expression = document.getElementById("expression").value;
+            let a = parseInt(document.getElementById("a").value);
+            let b = parseInt(document.getElementById("b").value);
+            let c = parseInt(document.getElementById("c").value);
+
+            let response = await fetch("https://localhost:44347/api/Expression/solve", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    expression: expression,
+                    a: a,
+                    b: b,
+                    c: c
+                })
+            });
+
+            let data = await response.json();
+
+            document.getElementById("result").innerHTML = "Result: " + data.result;
+        }
+
+        // HISTORY
+        async function getHistory() {
+
+            let response = await fetch("https://localhost:44347/api/Expression/history", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            let data = await response.json();
+
+            let list = document.getElementById("historyList");
+            list.innerHTML = "";
+
+            data.forEach(item => {
+                let li = document.createElement("li");
+                li.innerText = item.expression + " = " + item.result;
+                list.appendChild(li);
+            });
+        }
+
+    </script>
+
+</body>
+</html>

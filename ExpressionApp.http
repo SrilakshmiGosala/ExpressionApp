@@ -1,0 +1,6 @@
+@ExpressionApp_HostAddress = http://localhost:5090
+
+GET {{ExpressionApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
